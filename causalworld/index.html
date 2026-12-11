@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CausalWorld — UE 5.6 开放世界网状叙事框架</title>
+  <meta name="description" content="基于 Unreal Engine 5.6 C++ 的动态任务网络驱动开放世界网状叙事框架。" />
+  <link rel="icon" type="image/png" href="https://avatars.githubusercontent.com/u/52785703?v=4" />
+  <style>
+    :root {
+      --bg: #12161c;
+      --bg-alt: #181d25;
+      --surface: #1f2530;
+      --border: #2c3442;
+      --fg: #e6ebf2;
+      --fg-muted: #9aa5b5;
+      --fg-dim: #707c8e;
+      --accent: #58a6ff;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.65;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.85em;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #d6e2f0;
+    }
+
+    .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      background: var(--bg-alt);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .nav-left { display: flex; align-items: center; gap: 14px; }
+    .back-home {
+      font-size: 0.84rem;
+      color: var(--fg-muted);
+      padding-right: 12px;
+      border-right: 1px solid var(--border);
+    }
+    .back-home:hover { color: var(--fg); text-decoration: none; }
+    .title-mark { font-weight: 700; font-size: 0.96rem; color: var(--fg); }
+
+    main { padding: 48px 0 64px; }
+
+    .hero {
+      padding-bottom: 36px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 36px;
+    }
+    .hero h1 { font-size: 2rem; font-weight: 700; margin-bottom: 8px; }
+    .meta-bar {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--fg-muted);
+      margin-bottom: 16px;
+    }
+    .hero p { color: var(--fg-muted); max-width: 760px; margin-bottom: 20px; }
+
+    .btn {
+      display: inline-block;
+      padding: 9px 16px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .btn:hover { background: #272f3d; text-decoration: none; }
+
+    h2 { font-size: 1.25rem; font-weight: 700; margin: 32px 0 14px; }
+
+    .table-box {
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--fg-dim); font-size: 0.8rem; }
+    tr:last-child td { border-bottom: none; }
+
+    .bounds {
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      color: var(--fg-muted);
+      font-size: 0.9rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0 40px;
+      font-size: 0.82rem;
+      color: var(--fg-dim);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="nav-left">
+        <a class="back-home" href="../">← xwk6661</a>
+        <span class="title-mark">CausalWorld</span>
+      </div>
+      <a href="https://github.com/xwk6661/CausalWorld" target="_blank" rel="noopener" style="font-size:0.86rem;color:var(--fg-muted);">GitHub ↗</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>CausalWorld</h1>
+      <div class="meta-bar">Unreal Engine 5.6 C++ · Windows PC Standalone · 205 文件 / 63,706 行</div>
+      <p>
+        基于 Unreal Engine 5.6 C++ 的动态任务网络驱动开放世界网状叙事框架。以 <code>UCWQuestWebSubsystem</code> 封闭谓词图谱为核心中枢，结合数据驱动世界内容包、双核硬隔离异步 LLM 管线、四维确定性门禁与三层记忆 + 确定性 HTN 计划栈。
+      </p>
+      <a class="btn" href="https://github.com/xwk6661/CausalWorld" target="_blank" rel="noopener">查看 GitHub 仓库</a>
+    </section>
+
+    <h2>核心模块现状</h2>
+    <div class="table-box">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:200px;">模块</th>
+            <th>已实装内容</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>世界权威核</strong></td>
+            <td><code>UCWWorldState</code> 编译期单写者、派系/区域/任务/三层记忆账本、2048 容量环形事件窗与序列化器。</td>
+          </tr>
+          <tr>
+            <td><strong>数据驱动内容包</strong></td>
+            <td><code>UCWContentRegistrySubsystem</code> + <code>MirehavenAbbey.json</code> / <code>BlackRiverTrade.json</code>，核心源码零硬编码词表。</td>
+          </tr>
+          <tr>
+            <td><strong>静态关卡与探针</strong></td>
+            <td><code>L_BlackRiverTrade</code> 五区域关卡（12 NPC / 10 交互物 / 5531 静态构件），配套 Python 幂等重建与 8 机位自动截图审计脚本。</td>
+          </tr>
+          <tr>
+            <td><strong>多跳知识传播</strong></td>
+            <td><code>UCWKnowledgePropagationSubsystem</code> 同派系/中立转述与冷却机制，配合 <code>UCWDialogueSession</code> 动态条款原子结算。</td>
+          </tr>
+          <tr>
+            <td><strong>动态任务网络</strong></td>
+            <td><code>UCWQuestWebSubsystem</code> O(1) 反向索引、AND-within-OR 封闭谓词求值、动态交互钩子与 SPECIAL 检定。</td>
+          </tr>
+          <tr>
+            <td><strong>四维确定性门禁</strong></td>
+            <td><code>UCWActionValidator</code>：D1 时序漂移 → D2 物理真值 → D3 硬约束与值级认识论锚定 → D4 可达性编译。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>当前定位边界</h2>
+    <div class="bounds">
+      当前工程定位为单机模拟与叙事框架原型：未实装网络同步层（无 Replication / RPC），无自建音频资产，尚无独立打包发行产物与 CI，目前通过 <code>-nullrhi</code> 无头回归与探针脚本进行验收。
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <span>CausalWorld · xwk6661</span>
+      <a href="../">返回个人主页</a>
+    </div>
+  </footer>
+</body>
+</html>

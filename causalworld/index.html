@@ -4,197 +4,354 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CausalWorld — UE 5.6 开放世界网状叙事框架</title>
-  <meta name="description" content="基于 Unreal Engine 5.6 C++ 的动态任务网络驱动开放世界网状叙事框架。" />
+  <meta name="description" content="基于 Unreal Engine 5.6 C++ 的动态任务网络驱动开放世界网状叙事与因果推理模拟框架。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="CausalWorld — UE 5.6 开放世界网状叙事框架" />
+  <meta property="og:description" content="让开放世界中的 NPC、派系与任务能够基于真实世界状态与信息传播产生可验证的因果演化。" />
+  <meta property="og:url" content="https://xwk6661.github.io/xwk6661/causalworld/" />
+  <meta property="og:image" content="https://avatars.githubusercontent.com/u/52785703?v=4" />
+  <meta name="twitter:card" content="summary" />
   <link rel="icon" type="image/png" href="https://avatars.githubusercontent.com/u/52785703?v=4" />
+  <link rel="stylesheet" href="../assets/common.css" />
   <style>
-    :root {
-      --bg: #12161c;
-      --bg-alt: #181d25;
-      --surface: #1f2530;
-      --border: #2c3442;
-      --fg: #e6ebf2;
-      --fg-muted: #9aa5b5;
-      --fg-dim: #707c8e;
-      --accent: #58a6ff;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      background: var(--bg);
-      color: var(--fg);
-      line-height: 1.65;
-    }
-
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-
-    code {
-      font-family: var(--mono);
-      font-size: 0.85em;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 1px 5px;
-      border-radius: 4px;
-      color: #d6e2f0;
-    }
-
-    .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
-
-    header {
-      background: var(--bg-alt);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav {
-      height: 56px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    .nav-left { display: flex; align-items: center; gap: 14px; }
-    .back-home {
-      font-size: 0.84rem;
-      color: var(--fg-muted);
-      padding-right: 12px;
-      border-right: 1px solid var(--border);
-    }
-    .back-home:hover { color: var(--fg); text-decoration: none; }
-    .title-mark { font-weight: 700; font-size: 0.96rem; color: var(--fg); }
-
-    main { padding: 48px 0 64px; }
-
     .hero {
-      padding-bottom: 36px;
+      padding: 56px 0 46px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 36px;
     }
-    .hero h1 { font-size: 2rem; font-weight: 700; margin-bottom: 8px; }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--sky);
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-size: 2.1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
     .meta-bar {
       font-family: var(--mono);
       font-size: 0.8rem;
-      color: var(--fg-muted);
-      margin-bottom: 16px;
+      color: var(--fg-dim);
+      margin-bottom: 18px;
     }
-    .hero p { color: var(--fg-muted); max-width: 760px; margin-bottom: 20px; }
 
-    .btn {
-      display: inline-block;
-      padding: 9px 16px;
-      border-radius: 6px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--fg);
-      font-size: 0.9rem;
+    .hero-tagline {
+      font-size: 1.15rem;
       font-weight: 600;
+      color: var(--fg);
+      max-width: 760px;
+      margin-bottom: 10px;
+      line-height: 1.48;
     }
-    .btn:hover { background: #272f3d; text-decoration: none; }
 
-    h2 { font-size: 1.25rem; font-weight: 700; margin: 32px 0 14px; }
+    .hero-desc {
+      color: var(--fg-muted);
+      font-size: 0.94rem;
+      max-width: 760px;
+      margin-bottom: 24px;
+    }
 
-    .table-box {
-      background: var(--bg-alt);
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .band {
+      padding: 48px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .band-alt {
+      background: var(--bg-elevated);
+    }
+
+    .sec-kicker {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--sky);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .sec-kicker.brass {
+      color: var(--brass);
+    }
+
+    .sec-kicker.emerald {
+      color: var(--emerald);
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      letter-spacing: -0.015em;
+    }
+
+    /* Architecture Pipeline */
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .pipe-card {
+      background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow-x: auto;
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+
+    .pipe-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pipe-num {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--brass);
+    }
+
+    .pipe-chip {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--fg-dim);
+      background: var(--surface);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .pipe-card h3 {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--fg);
+    }
+
+    .pipe-card p {
+      font-size: 0.88rem;
+      color: var(--fg-muted);
+    }
+
+    /* Module Table */
+    .table-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      min-width: 520px;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
     th, td {
       text-align: left;
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border-soft);
       vertical-align: top;
     }
-    th { color: var(--fg-dim); font-size: 0.8rem; }
-    tr:last-child td { border-bottom: none; }
 
-    .bounds {
-      background: var(--bg-alt);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 18px 20px;
-      color: var(--fg-muted);
-      font-size: 0.9rem;
+    th {
+      color: var(--fg-dim);
+      font-size: 0.8rem;
+      background: rgba(255, 255, 255, 0.02);
     }
 
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 24px 0 40px;
-      font-size: 0.82rem;
-      color: var(--fg-dim);
+    .col-module {
+      width: 190px;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Bounds Card */
+    .bounds {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--brass);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      color: var(--fg-muted);
+      font-size: 0.91rem;
+    }
+
+    @media (max-width: 780px) {
+      .hero {
+        padding: 36px 0;
+      }
+
+      .band {
+        padding: 36px 0;
+      }
+
+      .pipeline-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="wrap nav">
+  <header class="site-header">
+    <div class="wrap site-nav">
       <div class="nav-left">
         <a class="back-home" href="../">← xwk6661</a>
-        <span class="title-mark">CausalWorld</span>
+        <a class="brand-mark" href="./">CausalWorld</a>
       </div>
-      <a href="https://github.com/xwk6661/CausalWorld" target="_blank" rel="noopener" style="font-size:0.86rem;color:var(--fg-muted);">GitHub ↗</a>
+      <nav class="nav-links" aria-label="页面导航">
+        <a href="#loop">推演闭环</a>
+        <a href="#modules">核心模块</a>
+        <a href="#bounds">定位边界</a>
+        <a href="https://github.com/xwk6661/CausalWorld" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
     </div>
   </header>
 
-  <main class="wrap">
+  <main>
     <section class="hero">
-      <h1>CausalWorld</h1>
-      <div class="meta-bar">Unreal Engine 5.6 C++ · Windows PC Standalone · 205 文件 / 63,706 行</div>
-      <p>
-        基于 Unreal Engine 5.6 C++ 的动态任务网络驱动开放世界网状叙事框架。以 <code>UCWQuestWebSubsystem</code> 封闭谓词图谱为核心中枢，结合数据驱动世界内容包、双核硬隔离异步 LLM 管线、四维确定性门禁与三层记忆 + 确定性 HTN 计划栈。
-      </p>
-      <a class="btn" href="https://github.com/xwk6661/CausalWorld" target="_blank" rel="noopener">查看 GitHub 仓库</a>
+      <div class="wrap">
+        <div class="eyebrow">Systemic Narrative Framework</div>
+        <h1>CausalWorld</h1>
+        <div class="meta-bar">Unreal Engine 5.6 C++ · Windows PC Standalone · 205 文件 / 63,706 行</div>
+        <p class="hero-tagline">
+          让开放世界中的 NPC、派系关系与任务分支，真正由“发生了什么”和“谁知道了什么”驱动演化。
+        </p>
+        <p class="hero-desc">
+          CausalWorld 是一套基于 Unreal Engine 5.6 C++ 构建的网状叙事与因果模拟原型：以 <code>UCWQuestWebSubsystem</code> 封闭谓词图谱为任务中枢，结合数据驱动内容包、双核硬隔离异步 LLM 管线、四维确定性门禁与三层记忆 + 确定性 HTN 计划栈，确保 AI 自由推演始终受控于世界物理与逻辑真值。
+        </p>
+        <div class="btn-row">
+          <a class="btn btn-flat" href="https://github.com/xwk6661/CausalWorld" target="_blank" rel="noopener">查看 GitHub 仓库 ↗</a>
+          <a class="btn btn-flat" href="../">返回个人主页</a>
+        </div>
+      </div>
     </section>
 
-    <h2>核心模块现状</h2>
-    <div class="table-box">
-      <table>
-        <thead>
-          <tr>
-            <th style="width:200px;">模块</th>
-            <th>已实装内容</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>世界权威核</strong></td>
-            <td><code>UCWWorldState</code> 编译期单写者、派系/区域/任务/三层记忆账本、2048 容量环形事件窗与序列化器。</td>
-          </tr>
-          <tr>
-            <td><strong>数据驱动内容包</strong></td>
-            <td><code>UCWContentRegistrySubsystem</code> + <code>MirehavenAbbey.json</code> / <code>BlackRiverTrade.json</code>，核心源码零硬编码词表。</td>
-          </tr>
-          <tr>
-            <td><strong>静态关卡与探针</strong></td>
-            <td><code>L_BlackRiverTrade</code> 五区域关卡（12 NPC / 10 交互物 / 5531 静态构件），配套 Python 幂等重建与 8 机位自动截图审计脚本。</td>
-          </tr>
-          <tr>
-            <td><strong>多跳知识传播</strong></td>
-            <td><code>UCWKnowledgePropagationSubsystem</code> 同派系/中立转述与冷却机制，配合 <code>UCWDialogueSession</code> 动态条款原子结算。</td>
-          </tr>
-          <tr>
-            <td><strong>动态任务网络</strong></td>
-            <td><code>UCWQuestWebSubsystem</code> O(1) 反向索引、AND-within-OR 封闭谓词求值、动态交互钩子与 SPECIAL 检定。</td>
-          </tr>
-          <tr>
-            <td><strong>四维确定性门禁</strong></td>
-            <td><code>UCWActionValidator</code>：D1 时序漂移 → D2 物理真值 → D3 硬约束与值级认识论锚定 → D4 可达性编译。</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <section id="loop" class="band band-alt">
+      <div class="wrap">
+        <div class="sec-kicker emerald">Causal Loop</div>
+        <h2>核心推演闭环</h2>
+        <div class="pipeline-grid">
+          <article class="pipe-card">
+            <div class="pipe-head">
+              <span class="pipe-num">01</span>
+              <span class="pipe-chip">World State</span>
+            </div>
+            <h3>单一权威状态记录</h3>
+            <p>所有派系、区域、任务与三层记忆变化均通过编译期单写者 <code>UCWWorldState</code> 落账，并写入 2048 容量环形事件窗。</p>
+          </article>
 
-    <h2>当前定位边界</h2>
-    <div class="bounds">
-      当前工程定位为单机模拟与叙事框架原型：未实装网络同步层（无 Replication / RPC），无自建音频资产，尚无独立打包发行产物与 CI，目前通过 <code>-nullrhi</code> 无头回归与探针脚本进行验收。
-    </div>
+          <article class="pipe-card">
+            <div class="pipe-head">
+              <span class="pipe-num">02</span>
+              <span class="pipe-chip">Propagation</span>
+            </div>
+            <h3>多跳知识传播与对话结算</h3>
+            <p>世界事件并非全图瞬时广播，而是经 <code>UCWKnowledgePropagationSubsystem</code> 在派系与中立角色间按冷却规则逐步转述。</p>
+          </article>
+
+          <article class="pipe-card">
+            <div class="pipe-head">
+              <span class="pipe-num">03</span>
+              <span class="pipe-chip">Validation</span>
+            </div>
+            <h3>四维确定性门禁校验</h3>
+            <p>异步推演或计划动作必须通过 <code>UCWActionValidator</code> 的时序、物理真值、认识论锚定与可达性编译四重校验，杜绝“幻觉越权”。</p>
+          </article>
+
+          <article class="pipe-card">
+            <div class="pipe-head">
+              <span class="pipe-num">04</span>
+              <span class="pipe-chip">Quest Web</span>
+            </div>
+            <h3>动态任务网络重求值</h3>
+            <p>状态变更经 <code>UCWQuestWebSubsystem</code> 的 O(1) 反向索引触发封闭谓词求值，实时解锁、分支或关闭开放世界任务节点。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="modules" class="band">
+      <div class="wrap">
+        <div class="sec-kicker">Architecture</div>
+        <h2>核心模块现状</h2>
+        <div class="table-box">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th class="col-module">模块</th>
+                  <th>已实装内容</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>世界权威核</strong></td>
+                  <td><code>UCWWorldState</code> 编译期单写者、派系/区域/任务/三层记忆账本、2048 容量环形事件窗与序列化器。</td>
+                </tr>
+                <tr>
+                  <td><strong>数据驱动内容包</strong></td>
+                  <td><code>UCWContentRegistrySubsystem</code> + <code>MirehavenAbbey.json</code> / <code>BlackRiverTrade.json</code>，核心源码零硬编码词表。</td>
+                </tr>
+                <tr>
+                  <td><strong>静态关卡与探针</strong></td>
+                  <td><code>L_BlackRiverTrade</code> 五区域关卡（12 NPC / 10 交互物 / 5531 静态构件），配套 Python 幂等重建与 8 机位自动截图审计脚本。</td>
+                </tr>
+                <tr>
+                  <td><strong>多跳知识传播</strong></td>
+                  <td><code>UCWKnowledgePropagationSubsystem</code> 同派系/中立转述与冷却机制，配合 <code>UCWDialogueSession</code> 动态条款原子结算。</td>
+                </tr>
+                <tr>
+                  <td><strong>动态任务网络</strong></td>
+                  <td><code>UCWQuestWebSubsystem</code> O(1) 反向索引、AND-within-OR 封闭谓词求值、动态交互钩子与 SPECIAL 检定。</td>
+                </tr>
+                <tr>
+                  <td><strong>四维确定性门禁</strong></td>
+                  <td><code>UCWActionValidator</code>：D1 时序漂移 → D2 物理真值 → D3 硬约束与值级认识论锚定 → D4 可达性编译。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="bounds" class="band band-alt">
+      <div class="wrap">
+        <div class="sec-kicker brass">Scope &amp; Verification</div>
+        <h2>当前定位边界</h2>
+        <div class="bounds">
+          当前工程定位为单机模拟与叙事框架原型：未实装网络同步层（无 Replication / RPC），无自建音频资产，尚无独立打包发行产物与 CI，目前通过 <code>-nullrhi</code> 无头回归与探针脚本进行验收。
+        </div>
+      </div>
+    </section>
   </main>
 
-  <footer>
-    <div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+  <footer class="site-footer">
+    <div class="wrap foot-row">
       <span>CausalWorld · xwk6661</span>
-      <a href="../">返回个人主页</a>
+      <div class="foot-links">
+        <a href="../">返回个人主页</a>
+        <a href="https://github.com/xwk6661/CausalWorld" target="_blank" rel="noopener">GitHub 仓库</a>
+      </div>
     </div>
   </footer>
 </body>

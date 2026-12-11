@@ -3,105 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>xwk6661</title>
-  <meta name="description" content="xwk6661 的个人主页与开源项目索引：AtlasLauncher、CausalWorld 与游戏设计笔记。" />
+  <title>xwk6661 — 个人主页与开源项目</title>
+  <meta name="description" content="xwk6661 的个人主页与开源项目索引：Atlas Launcher、CausalWorld 与游戏设计笔记。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="xwk6661 — 个人主页与开源项目" />
+  <meta property="og:description" content="Unreal Engine 独立开发与游戏设计，主力维护 Atlas Launcher 与 CausalWorld。" />
+  <meta property="og:url" content="https://xwk6661.github.io/xwk6661/" />
+  <meta property="og:image" content="https://avatars.githubusercontent.com/u/52785703?v=4" />
+  <meta name="twitter:card" content="summary" />
   <link rel="icon" type="image/png" href="https://avatars.githubusercontent.com/u/52785703?v=4" />
+  <link rel="stylesheet" href="./assets/common.css" />
   <style>
-    :root {
-      --canvas: #0d1117;
-      --canvas-subtle: #161b22;
-      --border: #30363d;
-      --border-muted: #21262d;
-      --fg: #e6edf3;
-      --fg-muted: #8b949e;
-      --fg-subtle: #6e7681;
-      --link: #58a6ff;
-      --accent-atlas: #3fb984;
-      --btn-bg: #21262d;
-      --btn-hover: #30363d;
-      --mono: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      background: var(--canvas);
-      color: var(--fg);
-      line-height: 1.55;
-      min-height: 100vh;
-    }
-
-    a { color: var(--link); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-
-    /* Top bar */
-    .topbar {
-      background: #010409;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .topbar-inner {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 0 24px;
-      height: 56px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-    }
-
-    .user-mark {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--fg);
-      font-weight: 600;
-      font-size: 0.95rem;
-    }
-    .user-mark:hover { text-decoration: none; }
-    .user-mark img {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-    }
-
-    .nav-tabs {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      font-size: 0.88rem;
-    }
-    .nav-tabs a {
-      color: var(--fg-muted);
-      padding: 16px 2px;
-      border-bottom: 2px solid transparent;
-    }
-    .nav-tabs a:hover {
-      color: var(--fg);
-      text-decoration: none;
-    }
-    .nav-tabs a.active {
-      color: var(--fg);
-      font-weight: 600;
-      border-bottom-color: #f78166;
-    }
-
     /* Main 2-column GitHub profile layout */
     .layout {
-      max-width: 1120px;
+      max-width: var(--max-w);
       margin: 0 auto;
       padding: 32px 24px 64px;
       display: grid;
-      grid-template-columns: 280px minmax(0, 1fr);
+      grid-template-columns: 272px minmax(0, 1fr);
       gap: 32px;
       align-items: start;
     }
@@ -109,7 +28,7 @@
     /* Left sidebar */
     .profile-avatar {
       width: 100%;
-      max-width: 260px;
+      max-width: 252px;
       aspect-ratio: 1 / 1;
       border-radius: 50%;
       border: 1px solid var(--border);
@@ -124,14 +43,14 @@
     }
 
     .profile-handle {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       color: var(--fg-muted);
       font-weight: 300;
       margin-bottom: 14px;
     }
 
     .profile-bio {
-      font-size: 0.94rem;
+      font-size: 0.93rem;
       color: var(--fg);
       margin-bottom: 16px;
     }
@@ -140,18 +59,7 @@
       display: block;
       width: 100%;
       text-align: center;
-      padding: 7px 14px;
-      border-radius: 6px;
-      background: var(--btn-bg);
-      border: 1px solid var(--border);
-      color: var(--fg);
-      font-size: 0.88rem;
-      font-weight: 500;
       margin-bottom: 18px;
-    }
-    .btn-block:hover {
-      background: var(--btn-hover);
-      text-decoration: none;
     }
 
     .meta-list {
@@ -162,16 +70,20 @@
       font-size: 0.87rem;
       color: var(--fg-muted);
       padding-bottom: 18px;
-      border-bottom: 1px solid var(--border-muted);
+      border-bottom: 1px solid var(--border-soft);
       margin-bottom: 18px;
     }
+
     .meta-list li {
       display: flex;
       align-items: center;
       gap: 8px;
       word-break: break-all;
     }
-    .meta-list a { color: var(--fg); }
+
+    .meta-list a {
+      color: var(--fg);
+    }
 
     .sidebar-title {
       font-size: 0.86rem;
@@ -185,10 +97,11 @@
       flex-wrap: wrap;
       gap: 6px;
     }
+
     .topic {
       font-size: 0.76rem;
-      color: var(--link);
-      background: rgba(56, 139, 253, 0.12);
+      color: var(--sky);
+      background: var(--sky-tint);
       padding: 2px 9px;
       border-radius: 999px;
       font-weight: 500;
@@ -204,18 +117,18 @@
     /* Profile README box */
     .readme-box {
       border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--canvas);
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
       overflow: hidden;
     }
 
     .readme-bar {
       padding: 10px 16px;
-      background: var(--canvas-subtle);
-      border-bottom: 1px solid var(--border-muted);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-soft);
       font-family: var(--mono);
       font-size: 0.78rem;
-      color: var(--fg-muted);
+      color: var(--fg-dim);
     }
 
     .readme-content {
@@ -235,20 +148,22 @@
     /* Section heading */
     .sec-title {
       font-size: 1rem;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--fg);
       margin-bottom: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
     }
-    .sec-title span.sub {
+
+    .sec-title .sub {
       font-size: 0.82rem;
-      color: var(--fg-muted);
+      color: var(--fg-dim);
       font-weight: 400;
     }
 
-    /* Pinned project cards (GitHub style) */
+    /* Pinned project cards */
     .pinned-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -257,16 +172,18 @@
 
     .pin-card {
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       padding: 16px;
-      background: var(--canvas);
+      background: var(--bg-elevated);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 12px;
+      transition: border-color 0.14s ease;
     }
+
     .pin-card:hover {
-      border-color: #484f58;
+      border-color: #485466;
     }
 
     .pin-head {
@@ -281,9 +198,10 @@
       align-items: center;
       gap: 8px;
       font-weight: 600;
-      font-size: 0.95rem;
-      color: var(--link);
+      font-size: 0.96rem;
+      color: var(--sky);
     }
+
     .pin-title img {
       width: 20px;
       height: 20px;
@@ -292,7 +210,7 @@
 
     .label-outline {
       font-size: 0.72rem;
-      color: var(--fg-muted);
+      color: var(--fg-dim);
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 1px 8px;
@@ -300,9 +218,10 @@
     }
 
     .pin-desc {
+      margin-top: 8px;
       font-size: 0.86rem;
       color: var(--fg-muted);
-      line-height: 1.55;
+      line-height: 1.58;
     }
 
     .pin-footer {
@@ -311,7 +230,7 @@
       justify-content: space-between;
       gap: 12px;
       font-size: 0.78rem;
-      color: var(--fg-muted);
+      color: var(--fg-dim);
       padding-top: 4px;
     }
 
@@ -320,14 +239,17 @@
       align-items: center;
       gap: 6px;
     }
+
     .lang-dot {
       width: 10px;
       height: 10px;
       border-radius: 50%;
       display: inline-block;
     }
+
     .lang-cpp { background: #f34b7d; }
     .lang-ts { background: #3178c6; }
+    .lang-html { background: #e34c26; }
     .lang-md { background: #8b949e; }
 
     .pin-actions {
@@ -335,19 +257,20 @@
       align-items: center;
       gap: 12px;
     }
+
     .pin-actions a.primary-link {
-      color: var(--accent-atlas);
+      color: var(--emerald);
       font-weight: 600;
     }
 
     /* Repository list */
     .repo-list {
-      border-top: 1px solid var(--border-muted);
+      border-top: 1px solid var(--border-soft);
     }
 
     .repo-row {
       padding: 16px 0;
-      border-bottom: 1px solid var(--border-muted);
+      border-bottom: 1px solid var(--border-soft);
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
@@ -382,70 +305,58 @@
       flex-wrap: wrap;
       gap: 14px;
       font-size: 0.78rem;
-      color: var(--fg-muted);
+      color: var(--fg-dim);
     }
 
     .repo-row-btn {
       flex-shrink: 0;
       font-size: 0.8rem;
-      padding: 4px 10px;
-      border-radius: 6px;
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--border);
-      background: var(--btn-bg);
+      background: var(--surface);
       color: var(--fg);
       white-space: nowrap;
     }
-    .repo-row-btn:hover {
-      background: var(--btn-hover);
-      text-decoration: none;
-    }
 
-    footer {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 24px 24px 40px;
-      border-top: 1px solid var(--border-muted);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 0.8rem;
-      color: var(--fg-subtle);
+    .repo-row-btn:hover {
+      background: var(--surface-hover);
+      text-decoration: none;
     }
 
     @media (max-width: 820px) {
       .layout {
         grid-template-columns: 1fr;
         gap: 24px;
+        padding: 24px 16px 48px;
       }
+
       .profile-avatar {
         max-width: 96px;
       }
+
       .pinned-grid {
         grid-template-columns: 1fr;
-      }
-      .nav-tabs {
-        display: none;
       }
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="topbar-left">
-        <a class="user-mark" href="./">
+  <header class="site-header">
+    <div class="wrap site-nav">
+      <div class="nav-left">
+        <a class="brand-mark brand-mark--round" href="./">
           <img src="https://avatars.githubusercontent.com/u/52785703?v=4" alt="xwk6661" />
           <span>xwk6661</span>
         </a>
-        <nav class="nav-tabs">
-          <a class="active" href="./">概览</a>
-          <a href="./atlas/">AtlasLauncher</a>
-          <a href="./causalworld/">CausalWorld</a>
-          <a href="#repositories">全部仓库</a>
-        </nav>
       </div>
-      <a href="https://github.com/xwk6661" target="_blank" rel="noopener" style="font-size:0.86rem;color:var(--fg-muted);">GitHub ↗</a>
+      <nav class="nav-links" aria-label="主导航">
+        <a class="active" href="./">概览</a>
+        <a href="./atlas/">Atlas Launcher</a>
+        <a href="./causalworld/">CausalWorld</a>
+        <a href="#repositories">全部仓库</a>
+      </nav>
+      <a class="nav-ext" href="https://github.com/xwk6661" target="_blank" rel="noopener">GitHub ↗</a>
     </div>
   </header>
 
@@ -457,12 +368,12 @@
       <p class="profile-bio">
         GameMaking · Unreal Engine 独立开发与游戏设计，顺手写一点解决自己痛点的桌面工具。
       </p>
-      <a class="btn-block" href="https://github.com/xwk6661" target="_blank" rel="noopener">在 GitHub 上查看</a>
+      <a class="btn btn-flat btn-block" href="https://github.com/xwk6661" target="_blank" rel="noopener">在 GitHub 上查看</a>
 
       <ul class="meta-list">
         <li><span>Email:</span> <a href="mailto:xwk6661@outlook.com">xwk6661@outlook.com</a></li>
         <li><span>GitHub:</span> <a href="https://github.com/xwk6661" target="_blank" rel="noopener">github.com/xwk6661</a></li>
-        <li><span>公开仓库:</span> 6 个（含 2 个主力自研项目）</li>
+        <li><span>公开仓库:</span> <span id="repo-count">6 个（含 2 个主力自研项目）</span></li>
       </ul>
 
       <div class="sidebar-title">技术与兴趣</div>
@@ -476,11 +387,11 @@
     </aside>
 
     <div class="main-col">
-      <section class="readme-box">
+      <section class="readme-box" aria-label="个人简介">
         <div class="readme-bar">xwk6661 / README.md</div>
         <div class="readme-content">
           <p>你好，我是 <strong>xwk6661</strong>，对 <strong>GameMaking</strong> 与游戏系统设计感兴趣，目前正在使用 Unreal Engine 制作自己的项目。</p>
-          <p class="muted">这里汇总了我的公开项目与独立页面：主力维护 <a href="./atlas/">AtlasLauncher</a>（以地图为中心的 Minecraft 启动器）和 <a href="./causalworld/">CausalWorld</a>（UE 5.6 网状叙事与因果推演框架）。</p>
+          <p class="muted">这里汇总了我的公开项目与独立页面：主力维护 <a href="./atlas/">Atlas Launcher</a>（以地图为中心的 Minecraft 启动器）和 <a href="./causalworld/">CausalWorld</a>（UE 5.6 网状叙事与因果推演框架）。</p>
         </div>
       </section>
 
@@ -494,12 +405,12 @@
             <div>
               <div class="pin-head">
                 <a class="pin-title" href="./atlas/">
-                  <img src="./atlas-icon.png" alt="AtlasLauncher" />
-                  <span>AtlasLauncher</span>
+                  <img src="./assets/atlas-icon.png" alt="Atlas Launcher 图标" />
+                  <span>Atlas Launcher</span>
                 </a>
                 <span class="label-outline">v0.1.0</span>
               </div>
-              <p class="pin-desc" style="margin-top:8px;">
+              <p class="pin-desc">
                 以地图为中心的 Minecraft 启动器。拖入地图包自动推断原生版本、物理隔离实例，点一下卡片直接进图，退出即关。
               </p>
             </div>
@@ -520,7 +431,7 @@
                 </a>
                 <span class="label-outline">UE 5.6</span>
               </div>
-              <p class="pin-desc" style="margin-top:8px;">
+              <p class="pin-desc">
                 基于 Unreal Engine 5.6 C++ 的动态任务网络驱动开放世界网状叙事框架，包含世界权威核、四维门禁与双核异步 LLM 管线。
               </p>
             </div>
@@ -538,26 +449,26 @@
       <section id="repositories">
         <div class="sec-title">
           <span>公开仓库</span>
-          <span class="sub">按最近活跃排序</span>
+          <span class="sub">共 6 个 · 按最近活跃排序</span>
         </div>
         <div class="repo-list">
-          <div class="repo-row">
+          <div class="repo-row" data-repo="AtlasLauncher">
             <div class="repo-row-main">
               <div class="repo-row-head">
                 <a href="./atlas/">AtlasLauncher</a>
                 <span class="label-outline">Public</span>
                 <span class="label-outline">GPL-3.0</span>
               </div>
-              <p class="repo-row-desc">以地图为中心的 Minecraft 启动器（Windows x64 便携版，已发布 v0.1.0）。</p>
+              <p class="repo-row-desc">Atlas Launcher：以地图为中心的 Minecraft 启动器（Windows x64 便携版，已发布 v0.1.0）。</p>
               <div class="repo-row-meta">
                 <span class="lang"><span class="lang-dot lang-cpp"></span>C++</span>
-                <span>更新于 2026-12-10</span>
+                <span class="repo-updated">更新于 2026-12-10</span>
               </div>
             </div>
             <a class="repo-row-btn" href="./atlas/">进入项目页</a>
           </div>
 
-          <div class="repo-row">
+          <div class="repo-row" data-repo="CausalWorld">
             <div class="repo-row-main">
               <div class="repo-row-head">
                 <a href="./causalworld/">CausalWorld</a>
@@ -566,13 +477,28 @@
               <p class="repo-row-desc">Unreal Engine 5.6 C++ 开放世界网状叙事与因果推理模拟框架。</p>
               <div class="repo-row-meta">
                 <span class="lang"><span class="lang-dot lang-cpp"></span>C++</span>
-                <span>更新于 2026-12-07</span>
+                <span class="repo-updated">更新于 2026-12-11</span>
               </div>
             </div>
             <a class="repo-row-btn" href="./causalworld/">进入项目页</a>
           </div>
 
-          <div class="repo-row">
+          <div class="repo-row" data-repo="xwk6661">
+            <div class="repo-row-main">
+              <div class="repo-row-head">
+                <a href="https://github.com/xwk6661/xwk6661" target="_blank" rel="noopener">xwk6661</a>
+                <span class="label-outline">Public</span>
+              </div>
+              <p class="repo-row-desc">GitHub 个人资料配置与本静态展示站源码（含 Atlas Launcher 与 CausalWorld 独立页）。</p>
+              <div class="repo-row-meta">
+                <span class="lang"><span class="lang-dot lang-html"></span>HTML / CSS</span>
+                <span class="repo-updated">更新于 2026-12-11</span>
+              </div>
+            </div>
+            <a class="repo-row-btn" href="https://github.com/xwk6661/xwk6661" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+
+          <div class="repo-row" data-repo="GameDesignNote">
             <div class="repo-row-main">
               <div class="repo-row-head">
                 <a href="https://github.com/xwk6661/GameDesignNote" target="_blank" rel="noopener">GameDesignNote</a>
@@ -581,13 +507,13 @@
               <p class="repo-row-desc">游戏设计笔记与拆解记录（GameDisassemble / GameNote_Done）。</p>
               <div class="repo-row-meta">
                 <span class="lang"><span class="lang-dot lang-md"></span>Notes</span>
-                <span>更新于 2023-01-23</span>
+                <span class="repo-updated">更新于 2023-01-23</span>
               </div>
             </div>
             <a class="repo-row-btn" href="https://github.com/xwk6661/GameDesignNote" target="_blank" rel="noopener">GitHub ↗</a>
           </div>
 
-          <div class="repo-row">
+          <div class="repo-row" data-repo="rea">
             <div class="repo-row-main">
               <div class="repo-row-head">
                 <a href="https://github.com/xwk6661/rea" target="_blank" rel="noopener">rea</a>
@@ -596,12 +522,13 @@
               <p class="repo-row-desc">Reverse engineer anything with agents, from app behavior down to native binaries.</p>
               <div class="repo-row-meta">
                 <span class="lang"><span class="lang-dot lang-ts"></span>TypeScript</span>
+                <span class="repo-updated">更新于 2026-11-25</span>
               </div>
             </div>
             <a class="repo-row-btn" href="https://github.com/xwk6661/rea" target="_blank" rel="noopener">GitHub ↗</a>
           </div>
 
-          <div class="repo-row">
+          <div class="repo-row" data-repo="aseprite">
             <div class="repo-row-main">
               <div class="repo-row-head">
                 <a href="https://github.com/xwk6661/aseprite" target="_blank" rel="noopener">aseprite</a>
@@ -610,6 +537,7 @@
               <p class="repo-row-desc">Animated sprite editor &amp; pixel art tool (Windows, macOS, Linux).</p>
               <div class="repo-row-meta">
                 <span class="lang"><span class="lang-dot lang-cpp"></span>C++</span>
+                <span class="repo-updated">更新于 2025-01-16</span>
               </div>
             </div>
             <a class="repo-row-btn" href="https://github.com/xwk6661/aseprite" target="_blank" rel="noopener">GitHub ↗</a>
@@ -619,9 +547,31 @@
     </div>
   </main>
 
-  <footer>
-    <span>© xwk6661</span>
-    <span>托管于 GitHub Pages · <a href="https://github.com/xwk6661/xwk6661" target="_blank" rel="noopener">页面源码</a></span>
+  <footer class="site-footer">
+    <div class="wrap foot-row">
+      <span>© xwk6661</span>
+      <span>托管于 GitHub Pages · <a href="https://github.com/xwk6661/xwk6661" target="_blank" rel="noopener">页面源码</a></span>
+    </div>
   </footer>
+
+  <script>
+    (function () {
+      fetch("https://api.github.com/users/xwk6661/repos?per_page=30", {
+        headers: { Accept: "application/vnd.github+json" }
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((repos) => {
+          if (!Array.isArray(repos)) return;
+          const byName = new Map(repos.map((r) => [r.name, r]));
+          document.querySelectorAll(".repo-row[data-repo]").forEach((row) => {
+            const info = byName.get(row.dataset.repo);
+            if (!info || !info.pushed_at) return;
+            const el = row.querySelector(".repo-updated");
+            if (el) el.textContent = `更新于 ${info.pushed_at.slice(0, 10)}`;
+          });
+        })
+        .catch(() => {});
+    })();
+  </script>
 </body>
 </html>

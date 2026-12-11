@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atlas Launcher — 以地图为中心的 Minecraft 启动器</title>
+  <meta name="description" content="以地图为中心的 Minecraft 启动器：拖入地图包自动推断原生版本、物理隔离实例，点一下卡片直接落进它的世界。" />
+  <link rel="icon" type="image/png" href="./atlas-icon.png" />
+  <style>
+    :root {
+      --bg: #0b1117;
+      --bg-elevated: #111923;
+      --bg-card: rgba(17, 25, 35, 0.84);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(52, 211, 153, 0.35);
+      --text: #eef3f8;
+      --text-muted: #9aa8b8;
+      --text-dim: #708090;
+      --accent: #34d399;
+      --accent-strong: #10b981;
+      --accent-soft: rgba(52, 211, 153, 0.12);
+      --blue: #60a5fa;
+      --blue-soft: rgba(96, 165, 250, 0.12);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.12);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --max-w: 1100px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(16, 185, 129, 0.16), transparent 65%),
+        radial-gradient(circle at 85% 25%, rgba(96, 165, 250, 0.08), transparent 45%),
+        linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+      min-height: 100vh;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(11, 17, 23, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.01em;
+    }
+
+    .brand:hover {
+      text-decoration: none;
+    }
+
+    .brand img {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.92rem;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      transition: color 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .nav-github {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text) !important;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .nav-github:hover {
+      border-color: var(--border-strong);
+      background: var(--accent-soft);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 76px 0 56px;
+      text-align: center;
+    }
+
+    .hero-icon {
+      width: 96px;
+      height: 96px;
+      border-radius: 20px;
+      margin-bottom: 22px;
+      box-shadow: 0 16px 40px rgba(16, 185, 129, 0.22);
+    }
+
+    .badge-row {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+    }
+
+    .badge.accent {
+      background: var(--accent-soft);
+      border-color: var(--border-strong);
+      color: var(--accent);
+    }
+
+    .badge.blue {
+      background: var(--blue-soft);
+      border-color: rgba(96, 165, 250, 0.3);
+      color: var(--blue);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 4.5vw, 3.25rem);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 span {
+      color: var(--accent);
+    }
+
+    .hero-lead {
+      max-width: 680px;
+      margin: 0 auto 32px;
+      font-size: 1.08rem;
+      color: var(--text-muted);
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 24px;
+      border-radius: var(--radius-sm);
+      font-size: 0.98rem;
+      font-weight: 600;
+      transition: transform 0.14s ease, background 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .btn:hover {
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-strong), #059669);
+      color: #062218;
+      box-shadow: 0 10px 28px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: rgba(148, 163, 184, 0.4);
+      background: rgba(26, 36, 50, 0.9);
+    }
+
+    .download-meta {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .sha-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 320px;
+    }
+
+    .sha-box code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 4px 8px;
+      border-radius: 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+
+    .copy-btn {
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--border-strong);
+      color: var(--accent);
+    }
+
+    /* Sections */
+    section {
+      padding: 52px 0;
+    }
+
+    .section-head {
+      margin-bottom: 28px;
+    }
+
+    .section-head h2 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .section-head p {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    /* 3-Step Flow */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      position: relative;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .step-card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 8px;
+    }
+
+    .step-card p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    /* Feature Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+    }
+
+    .feature-card h3 {
+      font-size: 1.04rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feature-card h3 .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .feature-card p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.93rem;
+    }
+
+    th, td {
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.86rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .pill-ok {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .pill-warn {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    /* Quick start & code */
+    .quickstart-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .panel h3 {
+      font-size: 1.06rem;
+      margin-bottom: 14px;
+    }
+
+    .ol-list {
+      list-style: none;
+      counter-reset: qs;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ol-list li {
+      counter-increment: qs;
+      display: flex;
+      gap: 12px;
+      font-size: 0.93rem;
+      color: var(--text-muted);
+    }
+
+    .ol-list li::before {
+      content: counter(qs);
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .ol-list strong {
+      color: var(--text);
+    }
+
+    .code-block {
+      background: #070b10;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      color: #d1e3f8;
+      overflow-x: auto;
+      line-height: 1.6;
+      margin: 12px 0;
+    }
+
+    .notice {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      color: #fde68a;
+      font-size: 0.87rem;
+    }
+
+    /* Limits */
+    .limits-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .limit-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .limit-item strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 4px;
+      font-size: 0.94rem;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0 48px;
+      margin-top: 28px;
+      color: var(--text-dim);
+      font-size: 0.86rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .footer-links a {
+      color: var(--text-muted);
+    }
+
+    .disclaimer {
+      margin-top: 16px;
+      max-width: 820px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 860px) {
+      .steps-grid,
+      .features-grid,
+      .quickstart-grid,
+      .limits-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-links a:not(.nav-github) {
+        display: none;
+      }
+
+      .hero {
+        padding: 52px 0 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-inner">
+      <a class="brand" href="#">
+        <img src="./atlas-icon.png" alt="Atlas Launcher" />
+        <span>Atlas Launcher</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#workflow">为什么做 Atlas</a>
+        <a href="#features">核心能力</a>
+        <a href="#versions">版本支持</a>
+        <a href="#quickstart">快速上手</a>
+        <a href="#limits">已知限制</a>
+        <a class="nav-github" href="https://github.com/xwk6661/AtlasLauncher" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <img class="hero-icon" src="./atlas-icon.png" alt="Atlas Launcher 图标" />
+        <div class="badge-row">
+          <span class="badge accent" id="release-badge">v0.1.0 早期公开版</span>
+          <span class="badge blue">Windows x64 便携版</span>
+          <span class="badge">GPL-3.0 开源</span>
+        </div>
+        <h1>点一张地图，<span>直接落进它的世界</span></h1>
+        <p class="hero-lead">
+          Atlas 是以地图为中心的 Minecraft 启动器。拖入地图压缩包即可自动推断原生版本、建立物理隔离实例；之后点一下卡片直连出生点，退出自动保存并关闭进程。
+        </p>
+
+        <div class="cta-group">
+          <a
+            id="download-btn"
+            class="btn btn-primary"
+            href="https://github.com/xwk6661/AtlasLauncher/releases/download/v0.1.0/Atlas-0.1.0-win64-release.zip"
+          >
+            下载 Windows x64 便携版（<span id="release-size">19.9 MiB</span>）
+          </a>
+          <a
+            class="btn btn-secondary"
+            href="https://github.com/xwk6661/AtlasLauncher/releases"
+            target="_blank"
+            rel="noopener"
+          >
+            查看全部 Releases
+          </a>
+          <a
+            class="btn btn-secondary"
+            href="https://github.com/xwk6661/AtlasLauncher"
+            target="_blank"
+            rel="noopener"
+          >
+            浏览源码
+          </a>
+        </div>
+
+        <div class="download-meta">
+          <div class="sha-box">
+            <span>SHA-256:</span>
+            <code id="sha-value" title="90e3f1430bae9db76c35a7d9539689fd098cfc653064bf55df1b6238df2b4cc3">90e3f1430bae9db76c35a7d9539689fd098cfc653064bf55df1b6238df2b4cc3</code>
+            <button class="copy-btn" type="button" id="copy-sha-btn">复制</button>
+          </div>
+          <div>
+            <a id="sha-link" href="https://github.com/xwk6661/AtlasLauncher/releases/download/v0.1.0/Atlas-0.1.0-win64-release.zip.sha256">下载 .sha256 校验文件</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow">
+      <div class="container">
+        <div class="section-head">
+          <h2>把启动 Minecraft 的顺序反过来</h2>
+          <p>告别「先选版本 → 等主菜单 → 进单人游戏挑存档」，从根源避免版本错配毁档与实例重复占盘。</p>
+        </div>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">01</div>
+            <h3>拖入地图包，绝不盲猜毁档</h3>
+            <p>支持 <code>.zip</code> / <code>.rar</code> / <code>.7z</code> 免解压单趟嗅探，直接读取 <code>level.dat</code> 与文本旁证做三级版本判定；无法确定版本时拒绝导入，跨主次版本强制人工确认。</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">02</div>
+            <h3>点卡片直连出生点</h3>
+            <p>1.20+ 走官方 <code>--quickPlaySingleplayer</code> 并自动跳过实验性设置确认页；1.6.1–1.19.4 通过随包 Java Agent（内置 60 张版本符号表）直接切入存档。</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">03</div>
+            <h3>退出即关，不丢进度</h3>
+            <p>监听存档落盘信号，确认区块保存完成后再结束游戏进程。每个实例仅独立维护自己的 <code>--gameDir</code>，<code>assets / libraries / java</code> 全局共享。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2>核心能力</h2>
+          <p>围绕 CTM / RPG / 解谜地图的日常游玩链路深度打磨，同时完整保留常规整合包体验。</p>
+        </div>
+        <div class="features-grid">
+          <div class="feature-card">
+            <h3><span class="dot"></span>地图厅 / 整合厅分离</h3>
+            <p>按 <code>map.json</code> 自动区分地图实例与普通整合包实例，工具栏一键切换，各自独立记忆选中项、分组折叠状态与排序方式。</p>
+          </div>
+          <div class="feature-card">
+            <h3><span class="dot"></span>Java 按版本自动匹配</h3>
+            <p>按 <code>≤1.16.5 → Java 8</code>、<code>1.17 → Java 16</code>、<code>1.18–1.20.4 → Java 17</code>、<code>≥1.20.5 → Java 21</code> 自动选择运行时，绝不覆盖手动配置。</p>
+          </div>
+          <div class="feature-card">
+            <h3><span class="dot"></span>归档实例释放硬盘空间</h3>
+            <p>通关或暂不游玩的地图可右键归档，清理存档与日志，同时保留评分、笔记、游玩时长与大厅关联；日后一键「重新安装」即可复原。</p>
+          </div>
+          <div class="feature-card">
+            <h3><span class="dot"></span>本地地图库与 CTM 地图大厅</h3>
+            <p>本地库按「系列 → 地图」两层组织；大厅离线内置 CTM Maps 整库索引，支持搜索、筛选、简介与评论浏览，并与本地入库状态互通。</p>
+          </div>
+          <div class="feature-card">
+            <h3><span class="dot"></span>导入预设九项游戏设置</h3>
+            <p>导入时可一次性勾选语言、键位、全屏、云、自动跳跃、视角、视野、画面晃动与亮度，按目标 MC 版本格式自动写入 <code>options.txt</code>。</p>
+          </div>
+          <div class="feature-card">
+            <h3><span class="dot"></span>模组预设、镜像容错与一键诊断</h3>
+            <p>支持按版本和加载器现查 Modrinth / CurseForge 并补全依赖；下载栈内置断点续传、分片与 BMCLAPI 互备；遇到问题可一键导出脱敏诊断包。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="versions">
+      <div class="container">
+        <div class="section-head">
+          <h2>直连轨道支持矩阵</h2>
+          <p>每张地图均运行在其原生 Minecraft 版本与对应加载器上，不做跨版本转换。</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Minecraft 版本</th>
+                <th>自动进图方式</th>
+                <th>状态与说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1.20+</strong></td>
+                <td>官方 <code>--quickPlaySingleplayer</code> + <code>introskip</code></td>
+                <td><span class="pill pill-ok">直连支持</span> 已实机验证 1.21.1（Fabric）/ 1.21.9，自动跳过实验性设置确认页</td>
+              </tr>
+              <tr>
+                <td><strong>1.6.1 – 1.19.4</strong>（不含 1.17 / 1.18）</td>
+                <td>随包 Java Agent（60 张符号表）</td>
+                <td><span class="pill pill-ok">直连支持</span> 已实机验证 1.8.9 / 1.9.4 / 1.12 Forge / 1.16.5 / 1.19.3</td>
+              </tr>
+              <tr>
+                <td><strong>1.17 / 1.18</strong></td>
+                <td>停在主菜单（需手动选档）</td>
+                <td><span class="pill pill-warn">暂不支持自动进图</span> 这两个版本缺少 <code>WorldOpenFlows</code> 入口类，其余管理功能正常</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart">
+      <div class="container">
+        <div class="section-head">
+          <h2>快速上手与校验</h2>
+          <p>免安装便携设计，所有数据保存在 <code>atlas.exe</code> 同级目录，备份或换机只需复制整个文件夹。</p>
+        </div>
+        <div class="quickstart-grid">
+          <div class="panel">
+            <h3>四步开始游玩</h3>
+            <ol class="ol-list">
+              <li><div><strong>下载并解压</strong>：将 <code>Atlas-0.1.0-win64-release.zip</code> 解压到任意可写目录（如 <code>D:\Games\Atlas</code>，请勿放在 <code>C:\Program Files</code>）。</div></li>
+              <li><div><strong>首次启动</strong>：双击 <code>atlas.exe</code>（已内置中文界面与 VC++ 运行库）。</div></li>
+              <li><div><strong>登录正版账号</strong>：点击右上角头像 →「添加账号」，登录拥有正版 <em>Minecraft: Java Edition</em> 的微软账号。</div></li>
+              <li><div><strong>拖入地图并启动</strong>：把地图压缩包拖入窗口，确认识别出的版本与选项后点击「启动」，即可直接落进世界。</div></li>
+            </ol>
+            <div class="notice">
+              <strong>SmartScreen 提示说明</strong>：当前早期版本未做代码签名，首次运行可能弹出 Windows「未知发布者」提示，点击「更多信息」→「仍要运行」即可。请务必核对官方 Releases 的 SHA-256。
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>PowerShell 校验完整性</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">
+              下载 <code>.zip</code> 与 <code>.sha256</code> 后，在压缩包所在目录运行：
+            </p>
+            <pre class="code-block" id="ps-cmd">Get-FileHash .\Atlas-0.1.0-win64-release.zip -Algorithm SHA256
+Get-Content .\Atlas-0.1.0-win64-release.zip.sha256</pre>
+            <button class="copy-btn" type="button" id="copy-ps-btn">复制 PowerShell 命令</button>
+
+            <h3 style="margin-top: 22px;">遇到问题如何反馈？</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">
+              在启动器内打开「设置 → 地图 → 诊断 → <strong>导出诊断包…</strong>」，将生成的脱敏 <code>.zip</code> 附在
+              <a href="https://github.com/xwk6661/AtlasLauncher/issues/new/choose" target="_blank" rel="noopener">GitHub Issues</a>
+              中即可（诊断包不包含账号与游戏内容）。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="limits">
+      <div class="container">
+        <div class="section-head">
+          <h2>0.1.x 已知限制</h2>
+          <p>透明说明当前边界，后续版本将根据真实玩家反馈优先迭代。</p>
+        </div>
+        <div class="limits-grid">
+          <div class="limit-item">
+            <strong>仅支持 Windows x64</strong>
+            暂未提供 Linux / macOS 构建与安装包。
+          </div>
+          <div class="limit-item">
+            <strong>需要正版 Minecraft 账号</strong>
+            本项目不包含、不分发任何 Minecraft 游戏文件。
+          </div>
+          <div class="limit-item">
+            <strong>1.17 / 1.18 不支持自动进图</strong>
+            启动后停留在游戏主菜单，其余地图管理能力正常。
+          </div>
+          <div class="limit-item">
+            <strong>不支持 RAR5 分卷与加密头</strong>
+            遇到分卷包或加密头地图包请先转为单个 <code>.zip</code>。
+          </div>
+          <div class="limit-item">
+            <strong>26.x 新布局且缺失版本号时拒绝导入</strong>
+            避免误判低版本造成不可逆降级毁档。
+          </div>
+          <div class="limit-item">
+            <strong>实例笔记需手动点击保存</strong>
+            编辑笔记后请先点「保存笔记」再切换实例（已知待改进项）。
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div>
+          <strong>Atlas Launcher</strong> · 以 <a href="https://github.com/xwk6661/AtlasLauncher/blob/main/LICENSE" target="_blank" rel="noopener">GPL-3.0-only</a> 开源发布 · 基于 Prism Launcher（上游 PolyMC / MultiMC）
+        </div>
+        <div class="footer-links">
+          <a href="https://github.com/xwk6661/AtlasLauncher" target="_blank" rel="noopener">GitHub 仓库</a>
+          <a href="https://github.com/xwk6661/AtlasLauncher/releases" target="_blank" rel="noopener">Releases</a>
+          <a href="https://github.com/xwk6661/AtlasLauncher/blob/main/CHANGELOG.md" target="_blank" rel="noopener">变更记录</a>
+          <a href="https://github.com/xwk6661/AtlasLauncher/issues" target="_blank" rel="noopener">反馈问题</a>
+          <a href="https://github.com/xwk6661/AtlasLauncher/discussions" target="_blank" rel="noopener">讨论区</a>
+        </div>
+      </div>
+      <p class="disclaimer">
+        免责声明：Atlas 是独立、非官方的开源项目，与 Mojang、Microsoft、Prism Launcher、PolyMC、MultiMC 及 ATLauncher 均无隶属关系，也未获其背书。外部站点数据（CTM Maps、Modrinth、CurseForge、BMCLAPI 等）仅通过公开只读接口访问，版权归原站点与作者所有。
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const shaText = document.getElementById("sha-value");
+      const copyShaBtn = document.getElementById("copy-sha-btn");
+      const copyPsBtn = document.getElementById("copy-ps-btn");
+      const psCmd = document.getElementById("ps-cmd");
+
+      function bindCopy(btn, getText) {
+        if (!btn) return;
+        btn.addEventListener("click", async function () {
+          try {
+            await navigator.clipboard.writeText(getText());
+            const prev = btn.textContent;
+            btn.textContent = "已复制";
+            setTimeout(() => (btn.textContent = prev), 1600);
+          } catch (_) {
+            btn.textContent = "请手动复制";
+          }
+        });
+      }
+
+      bindCopy(copyShaBtn, () => shaText.textContent.trim());
+      bindCopy(copyPsBtn, () => psCmd.textContent.trim());
+
+      // 自动同步 GitHub Latest Release（离线或限流时保留内置 v0.1.0 信息）
+      fetch("https://api.github.com/repos/xwk6661/AtlasLauncher/releases/latest", {
+        headers: { Accept: "application/vnd.github+json" }
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((rel) => {
+          if (!rel || !rel.tag_name) return;
+          const badge = document.getElementById("release-badge");
+          if (badge) badge.textContent = `${rel.tag_name} 最新正式版`;
+
+          const assets = Array.isArray(rel.assets) ? rel.assets : [];
+          const zipAsset = assets.find((a) => a.name && a.name.endsWith(".zip"));
+          const shaAsset = assets.find((a) => a.name && a.name.endsWith(".sha256"));
+
+          if (zipAsset && zipAsset.browser_download_url) {
+            const btn = document.getElementById("download-btn");
+            const sizeEl = document.getElementById("release-size");
+            if (btn) btn.href = zipAsset.browser_download_url;
+            if (sizeEl && zipAsset.size) {
+              sizeEl.textContent = `${(zipAsset.size / (1024 * 1024)).toFixed(1)} MiB`;
+            }
+            if (psCmd && zipAsset.name) {
+              psCmd.textContent =
+                `Get-FileHash .\\${zipAsset.name} -Algorithm SHA256\n` +
+                `Get-Content .\\${zipAsset.name}.sha256`;
+            }
+          }
+          if (shaAsset && shaAsset.browser_download_url) {
+            const shaLink = document.getElementById("sha-link");
+            if (shaLink) shaLink.href = shaAsset.browser_download_url;
+          }
+        })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+</html>
